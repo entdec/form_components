@@ -67,7 +67,9 @@ function colors(EditorView) {
     // The current line only while editing: across the gutter and the line, rounded
     ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "transparent" },
     "&.cm-focused .cm-activeLine": { backgroundColor: color("active-line", "#f3f4f6"), borderRadius: "0 0.375rem 0.375rem 0" },
-    "&.cm-focused .cm-activeLineGutter": { backgroundColor: color("active-line", "#f3f4f6"), color: color("text", "inherit"), borderRadius: "0.375rem 0 0 0.375rem" },
+    // Each gutter (line numbers, folding) marks the line: rounded only at the first's start, so it's one band
+    "&.cm-focused .cm-activeLineGutter": { backgroundColor: color("active-line", "#f3f4f6"), color: color("text", "inherit") },
+    "&.cm-focused .cm-gutter:first-child .cm-activeLineGutter": { borderRadius: "0.375rem 0 0 0.375rem" },
     ".cm-selectionBackground": { backgroundColor: color("selection", "#d9d9d9") },
     "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground": { backgroundColor: color("selection", "#d7d4f0") },
     ".cm-tooltip": { backgroundColor: color("popover", "#f5f5f5"), color: color("text", "inherit"), borderColor: color("line", "#bbb") },
