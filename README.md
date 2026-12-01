@@ -195,7 +195,13 @@ Rails doesn't get:
   }
   ```
 
-  Its loader runs when the first editor in it shows. It builds on the
+  Its colours are CSS variables, CodeMirror's light ones when not set, for a
+  dark mode or the app's own tokens (CodeMirror's theme isn't in a cascade
+  layer, so a stylesheet can't override it otherwise):
+  `--form-code-editor-background`, `-text`, `-muted`, `-line`, `-gutter`,
+  `-active-line`, `-selection`, `-popover`, `-selected`, `-selected-text`.
+
+  A language's loader runs when the first editor in it shows. It builds on the
   bundle's exports (`form_components/codemirror`), never on CodeMirror of its
   own: a second copy of `@codemirror/state` or `@lezer/common` breaks the
   editor. A Lezer grammar's parser (`lezer-generator`) imports `LRParser`

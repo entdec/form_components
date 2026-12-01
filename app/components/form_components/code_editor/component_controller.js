@@ -25,6 +25,7 @@ export default class extends Controller {
         basicSetup,
         EditorView.lineWrapping,
         EditorView.theme({ "&": { height: this.heightValue }, ".cm-scroller": { overflow: "auto" } }),
+        colors(EditorView),
         EditorView.contentAttributes.of(this.attributesValue),
         EditorState.readOnly.of(this.readOnlyValue),
         EditorView.editable.of(!this.readOnlyValue),
@@ -48,4 +49,25 @@ export default class extends Controller {
   focus() {
     this.editor?.focus()
   }
+}
+
+// CodeMirror's colours from CSS variables, CodeMirror's own light ones when
+// they aren't set: its theme's CSS isn't in a cascade layer, so a host's
+// stylesheet can't override it, but it can set these (a dark mode, its own
+// tokens) on the field or anything around it
+function colors(EditorView) {
+  const color = (name, fallback) => `var(--form-code-editor-${name}, ${fallback})`
+  return EditorView.theme({
+    "&": { color: color("text", "inherit") },
+    ".cm-content": { caretColor: color("text", "black") },
+    ".cm-cursor, .cm-dropCursor": { borderLeftColor: color("text", "black") },
+    ".cm-gutters": { backgroundColor: color("gutter", "#f5f5f5"), color: color("muted", "#6c6c6c"), borderRightColor: color("line", "#ddd") },
+    ".cm-activeLine": { backgroundColor: color("active-line", "#cceeff44") },
+    ".cm-activeLineGutter": { backgroundColor: color("active-line", "#e2f2ff") },
+    ".cm-selectionBackground": { backgroundColor: color("selection", "#d9d9d9") },
+    "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground": { backgroundColor: color("selection", "#d7d4f0") },
+    ".cm-tooltip": { backgroundColor: color("popover", "#f5f5f5"), color: color("text", "inherit"), borderColor: color("line", "#bbb") },
+    ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: color("selected", "#17c"), color: color("selected-text", "white") },
+    ".cm-completionDetail, .cm-completionInfo": { color: color("muted", "inherit") }
+  })
 }

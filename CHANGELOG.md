@@ -9,6 +9,11 @@
   `LRLanguage`, `LanguageSupport`, `LRParser`, `styleTags`, `tags`,
   `HighlightStyle`, `syntaxHighlighting`, `syntaxTree`, `autocompletion`,
   `linter`, `hoverTooltip` and the like.
+- `code_editor`'s colours are CSS variables (`--form-code-editor-background`,
+  `-text`, `-muted`, `-line`, `-gutter`, `-active-line`, `-selection`,
+  `-popover`, `-selected`, `-selected-text`), CodeMirror's light ones when
+  not set: its theme isn't in a cascade layer, so a host couldn't give it a
+  dark mode.
 - The vendor build keeps the rich text area's `ellipsis` icon.
 - `signature_field` takes `pen_color:` (`#111827` by default): the pad
   draws in it, and the signature there shows in it too, whatever colour it

@@ -10,7 +10,10 @@ module FormComponents
     # makes the editor read-only.
     #
     # lang: the language (languages), none for plain text; height: the
-    # editor's height (CSS), it scrolls beyond it.
+    # editor's height (CSS), it scrolls beyond it. Its colours are CSS
+    # variables (--form-code-editor-background, -text, -muted, -line, -gutter,
+    # -active-line, -selection, -popover, -selected, -selected-text),
+    # CodeMirror's light ones when not set.
     #
     # A host's own language is registered here (register_language) and in its
     # JavaScript (registerCodeEditorLanguage, code_editor/languages.js), which
@@ -79,7 +82,7 @@ module FormComponents
       end
 
       def wrapper_classes
-        class_names("form-code-editor relative mt-2 overflow-hidden rounded-md bg-white outline outline-1 -outline-offset-1 focus-within:outline-2 focus-within:-outline-offset-1 auto-dark:bg-white/5",
+        class_names("form-code-editor relative mt-2 overflow-hidden rounded-md bg-[var(--form-code-editor-background,white)] outline outline-1 -outline-offset-1 focus-within:outline-2 focus-within:-outline-offset-1 auto-dark:bg-white/5",
           {"outline-gray-300 focus-within:outline-primary-600 auto-dark:outline-white/10" => !has_error?},
           {"outline-red-300 focus-within:outline-red-600 auto-dark:outline-red-500/50" => has_error?},
           html_options[:class])
