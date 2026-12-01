@@ -61,3 +61,95 @@
     }
   }
 }
+
+/* The code's colours (component_controller.js, highlighting), by kind, from
+   CSS variables a host may set (as its own tokens, also dark); these are
+   Tailwind's, a step lighter in dark mode. Keywords a little heavier,
+   comments in italics */
+.form-code-editor {
+  --form-code-editor-keyword: var(--color-blue-600);
+  --form-code-editor-tag: var(--color-blue-600);
+  --form-code-editor-attribute: var(--color-violet-600);
+  --form-code-editor-string: var(--color-emerald-600);
+  --form-code-editor-number: var(--color-orange-600);
+  --form-code-editor-comment: var(--color-gray-500);
+  --form-code-editor-type: var(--color-cyan-700);
+  --form-code-editor-function: var(--color-violet-600);
+  --form-code-editor-special: var(--color-violet-600);
+  --form-code-editor-punctuation: var(--color-gray-500);
+  --form-code-editor-invalid: var(--color-red-600);
+
+  @variant auto-dark {
+    --form-code-editor-keyword: var(--color-blue-400);
+    --form-code-editor-tag: var(--color-blue-400);
+    --form-code-editor-attribute: var(--color-violet-400);
+    --form-code-editor-string: var(--color-emerald-400);
+    --form-code-editor-number: var(--color-orange-400);
+    --form-code-editor-comment: var(--color-gray-400);
+    --form-code-editor-type: var(--color-cyan-400);
+    --form-code-editor-function: var(--color-violet-400);
+    --form-code-editor-special: var(--color-violet-400);
+    --form-code-editor-punctuation: var(--color-gray-400);
+    --form-code-editor-invalid: var(--color-red-400);
+  }
+
+  & .cm-hl-keyword {
+    color: var(--form-code-editor-keyword);
+    font-weight: 500;
+  }
+
+  & .cm-hl-tag {
+    color: var(--form-code-editor-tag);
+  }
+
+  & .cm-hl-attribute {
+    color: var(--form-code-editor-attribute);
+  }
+
+  & .cm-hl-string {
+    color: var(--form-code-editor-string);
+  }
+
+  & .cm-hl-number {
+    color: var(--form-code-editor-number);
+  }
+
+  & .cm-hl-comment {
+    color: var(--form-code-editor-comment);
+    font-style: italic;
+  }
+
+  & .cm-hl-type {
+    color: var(--form-code-editor-type);
+  }
+
+  & .cm-hl-function {
+    color: var(--form-code-editor-function);
+  }
+
+  & .cm-hl-special {
+    color: var(--form-code-editor-special);
+  }
+
+  & .cm-hl-punctuation,
+  & .cm-hl-meta {
+    color: var(--form-code-editor-punctuation);
+  }
+
+  & .cm-hl-heading,
+  & .cm-hl-strong {
+    font-weight: 600;
+  }
+
+  & .cm-hl-emphasis {
+    font-style: italic;
+  }
+
+  & .cm-hl-link {
+    text-decoration: underline;
+  }
+
+  & .cm-hl-invalid {
+    color: var(--form-code-editor-invalid);
+  }
+}

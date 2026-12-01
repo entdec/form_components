@@ -20,6 +20,12 @@
   `--form-code-editor-background` too. The current line is marked only while
   editing, across the gutter and the line, rounded. The CodeMirror bundle
   exports `showPanel`.
+- `code_editor` colours every language's code by kind, as classes
+  (`cm-hl-keyword`, `-tag`, `-attribute`, `-string`, `-number`, `-comment`,
+  `-type`, `-function`, `-special`, `-punctuation`, `-meta`, `-invalid`),
+  from CSS variables (`--form-code-editor-keyword` …) with Tailwind's colours
+  as defaults, lighter in dark mode, in place of CodeMirror's fixed light
+  ones. A host's language gets them through its tags.
 - The vendor build keeps the rich text area's `ellipsis` icon.
 - `signature_field` takes `pen_color:` (`#111827` by default): the pad
   draws in it, and the signature there shows in it too, whatever colour it

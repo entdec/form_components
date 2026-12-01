@@ -14,7 +14,7 @@ export default class extends Controller {
     const custom = this.langValue ? await loadCodeEditorLanguage(this.langValue) : null
     if (!this.element.isConnected || this.editor) return
 
-    const { EditorState, EditorView, basicSetup } = codemirror
+    const { EditorState, EditorView, basicSetup, HighlightStyle, syntaxHighlighting, tags } = codemirror
     const language = custom ? null : codemirror[this.langValue]
     const extensions = custom ? [custom(codemirror, { options: this.langOptionsValue, element: this.element })].flat() : []
     this.editorTarget.replaceChildren()
@@ -26,6 +26,7 @@ export default class extends Controller {
         EditorView.lineWrapping,
         EditorView.theme({ "&": { height: this.heightValue }, ".cm-scroller": { overflow: "auto" } }),
         colors(EditorView),
+        syntaxHighlighting(highlighting(HighlightStyle, tags)),
         EditorView.contentAttributes.of(this.attributesValue),
         EditorState.readOnly.of(this.readOnlyValue),
         EditorView.editable.of(!this.readOnlyValue),
@@ -76,4 +77,31 @@ function colors(EditorView) {
     ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: color("selected", "#17c"), color: color("selected-text", "white") },
     ".cm-completionDetail, .cm-completionInfo": { color: color("muted", "inherit") }
   })
+}
+
+// Every language's code in the same few kinds (keyword, tag, attribute,
+// string, number, comment, type, function, special, punctuation, meta), as
+// classes (cm-hl-keyword), coloured in component.css from CSS variables
+// (--form-code-editor-keyword …), light and dark, which a host may set: in
+// place of CodeMirror's own colours, which are fixed and light
+function highlighting(HighlightStyle, tags) {
+  const kind = (name, ...matching) => ({ tag: matching, class: `cm-hl-${name}` })
+  return HighlightStyle.define([
+    kind("keyword", tags.keyword, tags.operatorKeyword, tags.controlKeyword, tags.definitionKeyword, tags.moduleKeyword, tags.modifier),
+    kind("tag", tags.tagName),
+    kind("attribute", tags.attributeName, tags.propertyName),
+    kind("string", tags.string, tags.special(tags.string), tags.regexp, tags.character, tags.url),
+    kind("number", tags.number, tags.bool, tags.atom, tags.null),
+    kind("comment", tags.comment),
+    kind("type", tags.typeName, tags.className, tags.namespace),
+    kind("function", tags.function(tags.variableName), tags.function(tags.propertyName), tags.macroName),
+    kind("special", tags.special(tags.variableName), tags.self, tags.labelName),
+    kind("punctuation", tags.operator, tags.punctuation, tags.angleBracket),
+    kind("meta", tags.meta, tags.processingInstruction, tags.documentMeta),
+    kind("heading", tags.heading),
+    kind("strong", tags.strong),
+    kind("emphasis", tags.emphasis),
+    kind("link", tags.link),
+    kind("invalid", tags.invalid)
+  ])
 }
