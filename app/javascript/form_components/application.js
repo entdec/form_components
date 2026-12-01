@@ -3,6 +3,9 @@
 //
 //   import { registerFormComponents } from "form_components"
 //   registerFormComponents(window.Stimulus)
+//
+// and its own languages for the code editor with registerCodeEditorLanguage
+// (code_editor/languages.js).
 import NestedFormController from "form_components/components/nested_form/component_controller"
 import CodeEditorController from "form_components/components/code_editor/component_controller"
 import CountryFieldController from "form_components/components/country_field/component_controller"
@@ -12,6 +15,8 @@ import MoneyFieldController from "form_components/components/money_field/compone
 import SignatureFieldController from "form_components/components/signature_field/component_controller"
 import RichTextAreaController from "form_components/components/rich_text_area/component_controller"
 import DependsOnController from "form_components/components/select/depends_on_controller"
+
+export { registerCodeEditorLanguage } from "form_components/components/code_editor/languages"
 
 export function registerFormComponents(application) {
   application.register("form-components--nested-form", NestedFormController)

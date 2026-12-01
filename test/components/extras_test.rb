@@ -494,6 +494,18 @@ class CodeEditorTest < ComponentTest
     assert_raises(ArgumentError) { form.code_editor(:query, lang: :cobol) }
   end
 
+  test "a language the host registered, with its options as JSON" do
+    original = FormComponents::CodeEditor::Component.languages
+    FormComponents::CodeEditor::Component.register_language(:smartql)
+    html = Nokogiri::HTML5.fragment(form.code_editor(:query, lang: :smartql, lang_options: {check_url: "/check"}))
+
+    editor = html.at_css("[data-controller='form-components--code-editor']")
+    assert_equal "smartql", editor["data-form-components--code-editor-lang-value"]
+    assert_equal({"check_url" => "/check"}, JSON.parse(editor["data-form-components--code-editor-lang-options-value"]))
+  ensure
+    FormComponents::CodeEditor::Component.languages = original
+  end
+
   test "its errors and required" do
     post_class = Class.new(Post) do
       def self.name = "Post"

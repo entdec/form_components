@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `code_editor` takes a language of the app's own
+  (`FormComponents::CodeEditor::Component.register_language` and
+  `registerCodeEditorLanguage` in JavaScript), with `lang_options:` as JSON.
+  The CodeMirror bundle exports what such a language is made of:
+  `LRLanguage`, `LanguageSupport`, `LRParser`, `styleTags`, `tags`,
+  `HighlightStyle`, `syntaxHighlighting`, `syntaxTree`, `autocompletion`,
+  `linter`, `hoverTooltip` and the like.
+- The vendor build keeps the rich text area's `ellipsis` icon.
 - `signature_field` takes `pen_color:` (`#111827` by default): the pad
   draws in it, and the signature there shows in it too, whatever colour it
   was drawn in, as a mask over the colour instead of an image.

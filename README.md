@@ -175,6 +175,31 @@ Rails doesn't get:
   ```erb
   <%= f.code_editor :sql, lang: :sql, height: "24rem" %>
   ```
+
+  A language of the app's own is registered in Ruby and in JavaScript, and
+  gets `lang_options:` (as JSON) for what it needs, such as what to complete
+  or where to check the code:
+
+  ```ruby
+  FormComponents::CodeEditor::Component.register_language(:smartql)
+  ```
+
+  ```js
+  import { registerCodeEditorLanguage } from "form_components"
+  registerCodeEditorLanguage("smartql", () => import("smartql"))
+
+  // smartql.js
+  export default function (codemirror, { options, element }) {
+    const { LRLanguage, LanguageSupport, LRParser, styleTags, tags, autocompletion, linter } = codemirror
+    return [new LanguageSupport(…), autocompletion(…), linter(…)]
+  }
+  ```
+
+  Its loader runs when the first editor in it shows. It builds on the
+  bundle's exports (`form_components/codemirror`), never on CodeMirror of its
+  own: a second copy of `@codemirror/state` or `@lezer/common` breaks the
+  editor. A Lezer grammar's parser (`lezer-generator`) imports `LRParser`
+  from `@lezer/lr`, so import it from `form_components/codemirror` instead.
 - **Signature field**: `signature_field` (`signature`, as Satis') draws a
   signature with [signature_pad](https://github.com/szimek/signature_pad)
   (vendored) and sends it as an SVG file in Rails' file field, out of sight,

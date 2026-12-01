@@ -9,12 +9,23 @@ module FormComponents
     # hands its focus to the editor. So it needs JS. readonly: or disabled:
     # makes the editor read-only.
     #
-    # lang: the language (LANGUAGES), none for plain text; height: the
+    # lang: the language (languages), none for plain text; height: the
     # editor's height (CSS), it scrolls beyond it.
+    #
+    # A host's own language is registered here (register_language) and in its
+    # JavaScript (registerCodeEditorLanguage, code_editor/languages.js), which
+    # gets lang_options: as JSON: what it completes, where it checks the code.
     class Component < FormComponents::Field::Component
-      self.extras = superclass.extras + %i[corner_hint lang height]
+      self.extras = superclass.extras + %i[corner_hint lang lang_options height]
 
       LANGUAGES = %w[sql json yaml liquid markdown javascript html css].freeze
+
+      # CodeMirror's languages, and those the host registered
+      class_attribute :languages, default: LANGUAGES
+
+      def self.register_language(name)
+        self.languages = (languages + [name.to_s]).uniq
+      end
 
       # The height of every code editor, unless height: is given
       class_attribute :default_height, default: "12rem"
@@ -24,7 +35,7 @@ module FormComponents
 
       def lang
         lang = options[:lang]&.to_s
-        raise ArgumentError, "Unknown code editor language: #{lang}, one of #{LANGUAGES.join(", ")}" if lang && !LANGUAGES.include?(lang)
+        raise ArgumentError, "Unknown code editor language: #{lang}, one of #{languages.join(", ")}" if lang && !languages.include?(lang)
 
         lang
       end
@@ -60,6 +71,7 @@ module FormComponents
         {
           controller: "form-components--code-editor",
           "form-components--code-editor-lang-value": lang,
+          "form-components--code-editor-lang-options-value": options[:lang_options]&.to_json,
           "form-components--code-editor-height-value": height,
           "form-components--code-editor-read-only-value": read_only?.to_s,
           "form-components--code-editor-attributes-value": editor_attributes.to_json

@@ -21,11 +21,18 @@ const bundles = {
     ].join("\n")
   },
   "codemirror.js": {
-    banner: `codemirror ${version("codemirror")}, @codemirror/state, @codemirror/view and its languages (MIT)`,
+    banner: `codemirror ${version("codemirror")}, @codemirror/state, @codemirror/view and its languages, @lezer/lr, @lezer/highlight (MIT)`,
     contents: [
       'export { basicSetup } from "codemirror"',
-      'export { EditorState } from "@codemirror/state"',
-      'export { EditorView } from "@codemirror/view"',
+      'export { EditorState, StateEffect, StateField } from "@codemirror/state"',
+      'export { EditorView, hoverTooltip, keymap } from "@codemirror/view"',
+      // What a language of the host's is made of (registerCodeEditorLanguage): from this bundle, as a second copy
+      // of @codemirror/state or @lezer/common breaks the editor
+      'export { LRLanguage, LanguageSupport, HighlightStyle, syntaxHighlighting, syntaxTree } from "@codemirror/language"',
+      'export { LRParser } from "@lezer/lr"',
+      'export { styleTags, tags } from "@lezer/highlight"',
+      'export { autocompletion, startCompletion } from "@codemirror/autocomplete"',
+      'export { linter, lintGutter, forceLinting } from "@codemirror/lint"',
       'export { sql } from "@codemirror/lang-sql"',
       'export { json } from "@codemirror/lang-json"',
       'export { yaml } from "@codemirror/lang-yaml"',
@@ -84,7 +91,7 @@ const icons = new URL("../../app/assets/images/form_components/icons/", import.m
 const iconNames = [
   "undo-2", "redo-2", "heading", "pilcrow", "heading-1", "heading-2", "heading-3", "chevron-down",
   "bold", "italic", "underline", "strikethrough", "code", "link", "unlink", "list", "list-ordered", "text-quote",
-  "square-code", "minus", "align-left", "align-center", "align-right", "align-justify", "image-plus"
+  "square-code", "minus", "align-left", "align-center", "align-right", "align-justify", "image-plus", "ellipsis"
 ]
 rmSync(icons, { recursive: true, force: true })
 mkdirSync(icons, { recursive: true })
