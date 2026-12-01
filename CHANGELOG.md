@@ -14,6 +14,12 @@
   `-popover`, `-selected`, `-selected-text`), CodeMirror's light ones when
   not set: its theme isn't in a cascade layer, so a host couldn't give it a
   dark mode.
+- `code_editor`'s frame shows all round: its gutter is transparent and has
+  no line of its own (it's above the content, so an opaque one hid the
+  field's edge), and in dark mode the background takes
+  `--form-code-editor-background` too. The current line is marked only while
+  editing, across the gutter and the line, rounded. The CodeMirror bundle
+  exports `showPanel`.
 - The vendor build keeps the rich text area's `ellipsis` icon.
 - `signature_field` takes `pen_color:` (`#111827` by default): the pad
   draws in it, and the signature there shows in it too, whatever colour it

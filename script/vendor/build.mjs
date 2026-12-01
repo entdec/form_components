@@ -25,7 +25,7 @@ const bundles = {
     contents: [
       'export { basicSetup } from "codemirror"',
       'export { EditorState, StateEffect, StateField } from "@codemirror/state"',
-      'export { EditorView, hoverTooltip, keymap } from "@codemirror/view"',
+      'export { EditorView, hoverTooltip, keymap, showPanel } from "@codemirror/view"',
       // What a language of the host's is made of (registerCodeEditorLanguage): from this bundle, as a second copy
       // of @codemirror/state or @lezer/common breaks the editor
       'export { LRLanguage, LanguageSupport, HighlightStyle, syntaxHighlighting, syntaxTree } from "@codemirror/language"',

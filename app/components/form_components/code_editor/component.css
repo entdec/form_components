@@ -1,7 +1,9 @@
 /* The code editor (component.rb): CodeMirror in the field's frame, with the
    field's colours, also dark. The gutter is part of the field, not a band of
    its own: its line numbers muted, the current one darker, and the current
-   line marked only while the editor has the focus */
+   line marked only while the editor has the focus, across the gutter and the
+   line, rounded, a little in from the field's edge (component_controller.js
+   colours it) */
 .form-code-editor .cm-editor {
   font-size: var(--text-sm);
   color: var(--color-gray-900);
@@ -18,11 +20,11 @@
 
   & .cm-content {
     padding-block: 0.5rem;
+    padding-right: 0.25rem;
   }
 
   & .cm-gutters {
-    border-right: 1px solid var(--color-gray-100);
-    background-color: transparent;
+    padding-left: 0.25rem;
     color: var(--color-gray-400);
   }
 
@@ -32,19 +34,6 @@
 
   & .cm-foldGutter .cm-gutterElement {
     padding-inline: 0 0.25rem;
-  }
-
-  & .cm-activeLine,
-  & .cm-activeLineGutter {
-    background-color: transparent;
-  }
-
-  &.cm-focused .cm-activeLine {
-    background-color: var(--color-gray-50);
-  }
-
-  &.cm-focused .cm-activeLineGutter {
-    color: var(--color-gray-700);
   }
 
   & .cm-selectionBackground,
@@ -58,16 +47,7 @@
     color-scheme: dark;
 
     & .cm-gutters {
-      border-right-color: rgb(255 255 255 / 0.05);
       color: var(--color-gray-500);
-    }
-
-    &.cm-focused .cm-activeLine {
-      background-color: rgb(255 255 255 / 0.03);
-    }
-
-    &.cm-focused .cm-activeLineGutter {
-      color: var(--color-gray-300);
     }
 
     & .cm-cursor {

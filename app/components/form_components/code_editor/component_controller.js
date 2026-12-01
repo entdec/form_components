@@ -61,9 +61,13 @@ function colors(EditorView) {
     "&": { color: color("text", "inherit") },
     ".cm-content": { caretColor: color("text", "black") },
     ".cm-cursor, .cm-dropCursor": { borderLeftColor: color("text", "black") },
-    ".cm-gutters": { backgroundColor: color("gutter", "#f5f5f5"), color: color("muted", "#6c6c6c"), borderRightColor: color("line", "#ddd") },
-    ".cm-activeLine": { backgroundColor: color("active-line", "#cceeff44") },
-    ".cm-activeLineGutter": { backgroundColor: color("active-line", "#e2f2ff") },
+    // The gutter is the field's, without a band or a line of its own; it's
+    // above the content (sticky), so an opaque one would hide the field's edge
+    ".cm-gutters": { backgroundColor: color("gutter", "transparent"), color: color("muted", "#6c6c6c"), border: "none" },
+    // The current line only while editing: across the gutter and the line, rounded
+    ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "transparent" },
+    "&.cm-focused .cm-activeLine": { backgroundColor: color("active-line", "#f3f4f6"), borderRadius: "0 0.375rem 0.375rem 0" },
+    "&.cm-focused .cm-activeLineGutter": { backgroundColor: color("active-line", "#f3f4f6"), color: color("text", "inherit"), borderRadius: "0.375rem 0 0 0.375rem" },
     ".cm-selectionBackground": { backgroundColor: color("selection", "#d9d9d9") },
     "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground": { backgroundColor: color("selection", "#d7d4f0") },
     ".cm-tooltip": { backgroundColor: color("popover", "#f5f5f5"), color: color("text", "inherit"), borderColor: color("line", "#bbb") },
