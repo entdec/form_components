@@ -25,6 +25,9 @@ export default class extends Controller {
     this.label()
     this.picker.on("open", () => this.opened())
     this.picker.on("close", () => this.closed())
+    // The picker's own change event doesn't bubble, so the form never hears of a pick: an input event that does
+    // (the picker listens for change only, so it doesn't pick again)
+    this.picker.on("pick", () => this.inputTarget.dispatchEvent(new Event("input", { bubbles: true })))
   }
 
   disconnect() {
