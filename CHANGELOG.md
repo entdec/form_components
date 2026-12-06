@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Text fields (`text_field`, `email_field`, `url_field`, `number_field` and
+  the others of their kind) take `prefix:` and `suffix:`, a text or HTML,
+  shown in an input group: one box with the input, muted on a tint, on one
+  line, cut off with an ellipsis when there's no room. They describe the
+  input (`aria-describedby`), and clicking one focuses it (the new
+  `form-components--text-field` controller, registered by
+  `registerFormComponents`).
 - `code_editor` takes a language of the app's own
   (`FormComponents::CodeEditor::Component.register_language` and
   `registerCodeEditorLanguage` in JavaScript), with `lang_options:` as JSON.

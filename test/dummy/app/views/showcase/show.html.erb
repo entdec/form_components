@@ -22,8 +22,8 @@
     <%= f.country_field :billing_country, priority_countries: %w[us nl] %>
     <%= f.text_field :postal_code, placeholder: "ZIP / Postal code", autocomplete: "postal-code" %>
   <% end %>
-  <%= f.url_field :website %>
-  <%= f.number_field :count, in: 1..10 %>
+  <%= f.url_field :website, prefix: "https://" %>
+  <%= f.number_field :count, in: 1..10, suffix: "people" %>
   <%= f.date_field :starts_on %>
   <%= f.datetime_local_field :starts_at %>
   <%= f.text_area :body, rows: 3 %>

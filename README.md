@@ -124,8 +124,25 @@ Rails doesn't get:
 - **Text fields**: `text_field`, `password_field`, `search_field`,
   `date_field`, `time_field`,
   `datetime_field`, `datetime_local_field`, `month_field`, `week_field`,
-  `url_field`, `email_field` and `number_field`, with `leading_icon:` and
-  `corner_hint:`. `text_area` (`textarea`) with `corner_hint:`.
+  `url_field`, `email_field` and `number_field`, with `leading_icon:`,
+  `corner_hint:`, and `prefix:` and `suffix:` (see below). `text_area`
+  (`textarea`) with `corner_hint:`.
+- **Prefix and suffix**: a text field's `prefix:` and `suffix:` (a text, or
+  HTML-safe content) put it in an input group: one box with the text before
+  or after the input, muted on a tint, which can't be edited and isn't sent.
+
+  ```erb
+  <%= f.text_field :name, suffix: ".example.com" %>
+  <%= f.number_field :price, prefix: "€" %>
+  ```
+
+  The input takes the width the addons leave them; an addon stays on one
+  line, cut off with an ellipsis when there's no room, its whole text in its
+  title. The box takes the field's outline, errors (red all round), focus,
+  and a locked field's tint, and its corners in a field group. The addons
+  describe the input (`aria-describedby`, after its errors and description,
+  ids `<id>_prefix` and `<id>_suffix`), and clicking one focuses the input,
+  which needs JS (the text field's controller).
 - **Rich text area**: `rich_text_area` (`rich_textarea`) is a
   [Tiptap](https://tiptap.dev) editor instead of Rails' Trix (vendored, see
   [Development](#development)), for an Action Text attribute (`has_rich_text`)

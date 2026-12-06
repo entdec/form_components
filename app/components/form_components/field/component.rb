@@ -16,7 +16,8 @@ module FormComponents
       # for the box's corners (field_group/component.css)
       CORNERS = {
         all: ["rounded-md", "rounded-tl-(--form-group-tl) rounded-tr-(--form-group-tr) rounded-br-(--form-group-br) rounded-bl-(--form-group-bl)"],
-        left: ["rounded-l-md", "rounded-tl-(--form-group-tl) rounded-bl-(--form-group-bl)"]
+        left: ["rounded-l-md", "rounded-tl-(--form-group-tl) rounded-bl-(--form-group-bl)"],
+        right: ["rounded-r-md", "rounded-tr-(--form-group-tr) rounded-br-(--form-group-br)"]
       }.freeze
 
       # In a field group (FormBuilder#field_group): its label for screen

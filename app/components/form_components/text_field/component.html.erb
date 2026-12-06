@@ -5,7 +5,7 @@
       <span class="text-sm/6 text-gray-500 auto-dark:text-gray-400"><%= corner_hint %></span>
     </div>
   <% end %>
-  <div class="<%= class_names("grid grid-cols-1", "mt-2" => !grouped?) %>">
+  <% field_html = capture do %>
     <%= input %>
     <% if leading_icon.present? %>
       <span class="<%= class_names("pointer-events-none col-start-1 row-start-1 ml-3 size-5 self-center text-gray-400 sm:size-4", leading_icon) %>" aria-hidden="true"></span>
@@ -13,7 +13,16 @@
     <% if has_error? %>
       <div class="fas fa-circle-exclamation pointer-events-none col-start-1 row-start-1 mr-3 size-5 self-center justify-self-end text-red-500 sm:size-4" aria-hidden="true"></div>
     <% end %>
-  </div>
+  <% end %>
+  <% if input_group? %>
+    <%= tag.div class: group_classes, data: group_data do %>
+      <%= addon(:prefix) %>
+      <div class="grid min-w-24 flex-1 grid-cols-1"><%= field_html %></div>
+      <%= addon(:suffix) %>
+    <% end %>
+  <% else %>
+    <div class="<%= class_names("grid grid-cols-1", "mt-2" => !grouped?) %>"><%= field_html %></div>
+  <% end %>
   <% unless grouped? %>
     <% if description.present? %>
       <p class="mt-2 text-sm text-gray-500 auto-dark:text-gray-400" id="<%= tag_id %>_description"><%= description %></p>

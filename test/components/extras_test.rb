@@ -303,6 +303,80 @@ class MoneyFieldTest < ComponentTest
   end
 end
 
+class InputGroupTest < ComponentTest
+  def field(post = Post.new, helper: :text_field, method: :website, **options)
+    Nokogiri::HTML5.fragment(form(post).public_send(helper, method, **options))
+  end
+
+  test "a suffix after the input, in one box with it, describing it" do
+    html = field(suffix: ".example.com", description: "Lowercase")
+    group = html.at_css("[data-controller=form-components--text-field]")
+
+    assert_equal %w[post_website post_website_suffix], group.element_children.map { |child| child.at_css("input")&.[]("id") || child["id"] }
+    assert_includes group["class"], "rounded-md"
+    assert_includes group["class"], "outline-gray-300"
+    suffix = html.at_css("span#post_website_suffix", text: ".example.com")
+    assert_equal ".example.com", suffix["title"]
+    assert_equal "click->form-components--text-field#focus", suffix["data-action"]
+    assert_includes suffix["class"], "truncate"
+    assert_includes suffix["class"], "rounded-r-md"
+    assert_equal "post_website_description post_website_suffix", html.at_css("input#post_website")["aria-describedby"]
+    input = html.at_css("input#post_website[name='post[website]']")
+    refute_includes input["class"], "outline-1"
+    assert_nil input["suffix"]
+  end
+
+  test "a prefix before a number field's input, and both" do
+    html = field(helper: :number_field, method: :price, prefix: "€")
+    assert html.at_css("[data-controller] > span#post_price_prefix:first-child", text: "€")
+    assert_includes html.at_css("#post_price_prefix")["class"], "rounded-l-md"
+    assert html.at_css("input#post_price[type=number][aria-describedby=post_price_prefix]")
+
+    html = field(helper: :url_field, prefix: "https://", suffix: "/home")
+    assert html.at_css("input#post_website[type=url][aria-describedby='post_website_prefix post_website_suffix']")
+  end
+
+  test "HTML as a prefix, its text as the title" do
+    html = field(helper: :email_field, method: :email, prefix: "<b>to</b>:".html_safe)
+    assert html.at_css("#post_email_prefix > b", text: "to")
+    assert_equal "to:", html.at_css("#post_email_prefix")["title"]
+  end
+
+  test "with errors: the whole box red, the errors describing the input first" do
+    post = Post.new
+    post.errors.add(:website, "is taken")
+    html = field(post, suffix: ".example.com")
+
+    group = html.at_css("[data-controller=form-components--text-field]")
+    assert_includes group["class"], "outline-red-300"
+    refute_includes group["class"], "outline-gray-300"
+    assert_includes html.at_css("#post_website_suffix")["class"], "border-red-300"
+    assert html.at_css("input#post_website[aria-invalid=true][aria-describedby='post_website_error post_website_suffix']")
+    assert html.at_css("p#post_website_error", text: "is taken")
+  end
+
+  test "locked: the box on a tint with a dashed edge" do
+    assert_includes field(suffix: ".example.com", readonly: true).at_css("[data-controller]")["class"], "outline-dashed"
+    assert_includes field(suffix: ".example.com", disabled: true).at_css("[data-controller]")["class"], "bg-gray-100"
+    refute_includes field(suffix: ".example.com").at_css("[data-controller]")["class"], "outline-dashed"
+  end
+
+  test "without an addon, no group" do
+    html = field
+    assert_nil html.at_css("[data-controller]")
+    assert_includes html.at_css("input#post_website")["class"], "outline-1"
+    assert_nil html.at_css("input")["aria-describedby"]
+  end
+
+  test "in a field group, the box's corners the group's" do
+    builder = form
+    html = Nokogiri::HTML5.fragment(builder.field_group("Address") { builder.text_field(:website, suffix: ".example.com") })
+
+    assert_includes html.at_css("[data-controller]")["class"], "rounded-tl-(--form-group-tl)"
+    assert_includes html.at_css("#post_website_suffix")["class"], "rounded-tr-(--form-group-tr)"
+  end
+end
+
 class FieldGroupTest < ComponentTest
   def group(post = Post.new, **options)
     builder = form(post)
