@@ -38,10 +38,11 @@ module FormComponents
         helpers.main_app.url_for(attachment) if attachment.respond_to?(:attached?) && attachment.attached? && attachment.blob.persisted?
       end
 
-      # The signature there in the ink's colour (the pen's, light in dark mode)
+      # The signature there in the ink's colour (the pen's, light in dark mode), else the pen's: the ink is set by
+      # classes the host's CSS may not have yet (built before this version), and without a colour it isn't seen
       def image_style
         mask = "url('#{url}') center / contain no-repeat"
-        "background-color: var(--signature-ink); mask: #{mask}; -webkit-mask: #{mask}"
+        "background-color: var(--signature-ink, var(--signature-pen)); mask: #{mask}; -webkit-mask: #{mask}"
       end
 
       # The pad's size, and its ink: the pen's colour, light in dark mode (pad_classes), which drawing and the signature

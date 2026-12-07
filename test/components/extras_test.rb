@@ -639,6 +639,10 @@ class SignatureFieldTest < ComponentTest
     assert_includes pad["class"].split, "[--signature-ink:var(--signature-pen)]"
     assert_includes pad["class"].split, "auto-dark:[--signature-ink:#f3f4f6]"
     assert_includes pad["class"].split, "auto-dark:bg-white/5"
+
+    image = FormComponents::SignatureField::Component.new(form, Post.new, :logo)
+    image.define_singleton_method(:url) { "/signature.svg" }
+    assert_includes image.image_style, "background-color: var(--signature-ink, var(--signature-pen))", "the pen's colour without the ink's classes"
   end
 
   test "as Satis' signature, read-only without buttons, and a remove field when the record takes one" do
