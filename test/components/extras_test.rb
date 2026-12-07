@@ -617,7 +617,7 @@ class SignatureFieldTest < ComponentTest
 
     assert html.at_css("[data-controller='form-components--signature-field'][data-form-components--signature-field-read-only-value=false]")
     assert html.at_css("label#post_logo_label[for=post_logo_pad]", text: "Logo")
-    pad = html.at_css("div[style='width: 300px; aspect-ratio: 300 / 100'] canvas#post_logo_pad[role=img][aria-labelledby=post_logo_label][aria-describedby=post_logo_description]")
+    pad = html.at_css("div[style='width: 300px; aspect-ratio: 300 / 100; --signature-pen: #111827'] canvas#post_logo_pad[role=img][aria-labelledby=post_logo_label][aria-describedby=post_logo_description]")
     assert pad
     assert html.at_css("input[type=file][name='post[logo]'][accept='image/svg+xml'].hidden[data-form-components--signature-field-target=file]:not([required])")
     assert_equal 3, html.css("button[data-action^='form-components--signature-field#']").size
@@ -630,6 +630,15 @@ class SignatureFieldTest < ComponentTest
     html = Nokogiri::HTML5.fragment(form.signature_field(:logo, pen_color: "#0013de"))
     assert html.at_css("[data-form-components--signature-field-pen-color-value='#0013de']")
     assert_nil html.at_css("canvas[pen_color], canvas[pen-color]"), "an option, not an attribute"
+  end
+
+  test "its ink the pen's colour, light in dark mode, on a dark pad there; a signature there shown in it" do
+    pad = Nokogiri::HTML5.fragment(form.signature_field(:logo, pen_color: "#0013de")).at_css("[data-form-components--signature-field-target=pad]")
+
+    assert_includes pad["style"], "--signature-pen: #0013de"
+    assert_includes pad["class"].split, "[--signature-ink:var(--signature-pen)]"
+    assert_includes pad["class"].split, "auto-dark:[--signature-ink:#f3f4f6]"
+    assert_includes pad["class"].split, "auto-dark:bg-white/5"
   end
 
   test "as Satis' signature, read-only without buttons, and a remove field when the record takes one" do

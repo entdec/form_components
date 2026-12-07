@@ -38,10 +38,16 @@ module FormComponents
         helpers.main_app.url_for(attachment) if attachment.respond_to?(:attached?) && attachment.attached? && attachment.blob.persisted?
       end
 
-      # The signature there in the pen's colour
+      # The signature there in the ink's colour (the pen's, light in dark mode)
       def image_style
         mask = "url('#{url}') center / contain no-repeat"
-        "background-color: #{pen_color}; mask: #{mask}; -webkit-mask: #{mask}"
+        "background-color: var(--signature-ink); mask: #{mask}; -webkit-mask: #{mask}"
+      end
+
+      # The pad's size, and its ink: the pen's colour, light in dark mode (pad_classes), which drawing and the signature
+      # there take. What's stored is always in the pen's colour (the controller's save)
+      def pad_style
+        "width: #{width.to_i}px; aspect-ratio: #{width.to_i} / #{height.to_i}; --signature-pen: #{pen_color}"
       end
 
       def removable?
@@ -75,7 +81,7 @@ module FormComponents
       end
 
       def pad_classes
-        class_names("relative max-w-full overflow-hidden rounded-md bg-white outline outline-1 -outline-offset-1",
+        class_names("relative max-w-full overflow-hidden rounded-md bg-white outline outline-1 -outline-offset-1 [--signature-ink:var(--signature-pen)] auto-dark:bg-white/5 auto-dark:[--signature-ink:#f3f4f6]",
           {"outline-gray-300 auto-dark:outline-white/10" => !has_error?},
           {"outline-red-300 auto-dark:outline-red-500/50" => has_error?})
       end

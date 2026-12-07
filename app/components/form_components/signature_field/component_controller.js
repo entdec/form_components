@@ -7,13 +7,17 @@ import SignaturePad from "form_components/signature_pad"
 // clear also removes it, when there is a remove field. Undo and clear are in
 // a menu, as an image upload's: a disclosure, its button's focus back when
 // it closes with the focus in it.
+//
+// It's drawn in the pad's ink (--signature-ink: the pen's colour, light in dark
+// mode), its strokes redrawn when that changes (the appearance switched), and
+// stored in the pen's colour, so a signature drawn in dark mode is dark on paper.
 export default class extends Controller {
-  static targets = ["canvas", "image", "file", "remove", "menu", "more"]
+  static targets = ["canvas", "image", "file", "remove", "menu", "more", "pad"]
   static values = { readOnly: Boolean, penColor: { type: String, default: "#111827" } }
 
   connect() {
     this.size()
-    this.pad = new SignaturePad(this.canvasTarget, { penColor: this.penColorValue })
+    this.pad = new SignaturePad(this.canvasTarget, { penColor: this.ink() })
     this.pad.addEventListener("beginStroke", () => this.hideImage())
     this.pad.addEventListener("endStroke", () => this.save())
     if (this.readOnlyValue) this.pad.off()
@@ -24,12 +28,36 @@ export default class extends Controller {
     this.escape = (event) => { if (event.key === "Escape") this.close() }
     window.addEventListener("click", this.outside)
     window.addEventListener("keydown", this.escape)
+    // The appearance switched (the host's attributes on <html>, or the system's): its strokes in the new ink
+    this.appearance = new MutationObserver(() => this.reink())
+    this.appearance.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-appearance", "data-theme"] })
+    this.scheme = window.matchMedia("(prefers-color-scheme: dark)")
+    this.schemeChanged = () => this.reink()
+    this.scheme.addEventListener("change", this.schemeChanged)
+  }
+
+  // The pad's ink, else the pen's colour
+  ink() {
+    const element = this.hasPadTarget ? this.padTarget : this.element
+    return getComputedStyle(element).getPropertyValue("--signature-ink").trim() || this.penColorValue
+  }
+
+  reink() {
+    if (!this.pad) return
+
+    const ink = this.ink()
+    if (ink === this.pad.penColor) return
+
+    this.pad.penColor = ink
+    this.pad.fromData(this.pad.toData().map((group) => ({ ...group, penColor: ink })))
   }
 
   disconnect() {
     window.removeEventListener("click", this.outside)
     window.removeEventListener("keydown", this.escape)
     this.resized?.disconnect()
+    this.appearance?.disconnect()
+    this.scheme?.removeEventListener("change", this.schemeChanged)
     this.pad?.off()
     this.pad = null
   }
@@ -97,8 +125,11 @@ export default class extends Controller {
     if (this.hasImageTarget) this.imageTarget.hidden = true
   }
 
+  // Stored in the pen's colour, whatever the ink it was drawn in
   save() {
-    const file = new File([this.pad.toSVG()], "signature.svg", { type: "image/svg+xml" })
+    const ink = this.pad.penColor
+    const svg = this.pad.toSVG().replaceAll(`"${ink}"`, `"${this.penColorValue}"`)
+    const file = new File([svg], "signature.svg", { type: "image/svg+xml" })
     const files = new DataTransfer()
     files.items.add(file)
     this.fileTarget.files = files.files
