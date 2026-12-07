@@ -21,6 +21,7 @@
     "@lezer/lr": "^1.4.12",
     "@rails/activestorage": "^8.1.0",
     "@tiptap/core": "^3.34.0",
+    "@tiptap/extension-bubble-menu": "^3.34.0",
     "@tiptap/extension-image": "^3.34.0",
     "@tiptap/extension-text-align": "^3.34.0",
     "@tiptap/extensions": "^3.34.0",

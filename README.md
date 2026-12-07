@@ -163,9 +163,12 @@ Rails doesn't get:
   `%i[heading | bold italic underline strike | link | bullet_list ordered_list blockquote | image | undo redo]`,
   set for the app with `FormComponents::RichTextArea::Component.default_toolbar`.
   The editor allows only the formatting of its toolbar, also when pasting or
-  typing Markdown. The toolbar keeps to one row: when it doesn't fit, its
-  groups go from the end into a More menu (⋯), with their buttons' names,
-  all but the first group. `image` uploads an image, also a pasted or dropped one,
+  typing Markdown. The toolbar is a bubble menu: small, over the text while
+  some is selected (Tiptap's BubbleMenu), so the field stays quiet while
+  it's written in. `bubble: false` puts it above the field instead (for the
+  app: `FormComponents::RichTextArea::Component.default_bubble = false`),
+  where it keeps to one row: when it doesn't fit, its groups go from the end
+  into a More menu (⋯), with their buttons' names, all but the first group. `image` uploads an image, also a pasted or dropped one,
   with Active Storage's direct uploads, when the host has Active Storage (or
   as Rails takes them, `data: {direct_upload_url:, blob_url_template:}`); a
   form submitted while one uploads waits for it. On an Action Text attribute

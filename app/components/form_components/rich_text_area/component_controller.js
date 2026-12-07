@@ -1,10 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
-import { DirectUpload, Editor, Image, Placeholder, StarterKit, TextAlign } from "form_components/tiptap"
+import { BubbleMenu, DirectUpload, Editor, Image, Placeholder, StarterKit, TextAlign } from "form_components/tiptap"
 
 // A Tiptap editor on the text area's HTML, which it keeps up to date ("" when
 // empty). The toolbar's buttons (component.rb) run their command and show
 // whether it's active. It allows only the formatting of the toolbar. The
 // toolbar keeps to one row: the groups that don't fit go into its More menu.
+// With bubble, the toolbar is a bubble menu instead: the same buttons over
+// the selected text (Tiptap's BubbleMenu), while there is a selection or one
+// of its menus (headings, link) is open.
 //
 // Images are uploaded with Active Storage's direct uploads: shown at once,
 // and as the blob's URL when it's stored. For an Action Text attribute an
@@ -19,7 +22,8 @@ export default class extends Controller {
     actionText: Boolean,
     directUploadUrl: String,
     blobUrlTemplate: String,
-    disabled: Boolean
+    disabled: Boolean,
+    bubble: Boolean
   }
 
   connect() {
@@ -92,6 +96,15 @@ export default class extends Controller {
     if (alignments.length > 0) extensions.push(TextAlign.configure({ types: ["heading", "paragraph"], alignments }))
     if (this.has("image")) extensions.push(UploadedImage)
     if (this.placeholderValue) extensions.push(Placeholder.configure({ placeholder: this.placeholderValue }))
+    if (this.bubbleValue && this.hasToolbarTarget) {
+      extensions.push(
+        BubbleMenu.configure({
+          element: this.toolbarTarget,
+          shouldShow: ({ editor, view, state }) => editor.isEditable && (this.bubbleMenuOpen() || (!state.selection.empty && (view.hasFocus() || this.toolbarTarget.contains(document.activeElement)))),
+          options: { placement: "top", offset: 8 }
+        })
+      )
+    }
     return extensions
   }
 
@@ -115,6 +128,12 @@ export default class extends Controller {
     const attributes = { sgid: img.dataset.sgid, "content-type": img.dataset.contentType, url: img.getAttribute("src"), filename: img.dataset.filename, caption: img.alt }
     for (const [name, value] of Object.entries(attributes)) if (value) attachment.setAttribute(name, value)
     return attachment
+  }
+
+  // A menu of the bubble open: it stays while one is, as its field or items have the focus
+  bubbleMenuOpen() {
+    const open = (target) => target && !target.hidden
+    return open(this.hasHeadingMenuTarget && this.headingMenuTarget) || open(this.hasLinkMenuTarget && this.linkMenuTarget)
   }
 
   // The label's and the browser's check's focus, in the editor

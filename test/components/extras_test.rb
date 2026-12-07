@@ -450,7 +450,7 @@ class RichTextAreaTest < ComponentTest
   end
 
   test "the default toolbar, with the image button when the host has Active Storage" do
-    html = field
+    html = field(bubble: false)
 
     toggle = html.at_css("[role=toolbar] button[data-form-components--rich-text-area-target=headingToggle][aria-expanded=false][aria-controls=post_notes_headings][aria-label=Heading]")
     assert toggle
@@ -468,7 +468,7 @@ class RichTextAreaTest < ComponentTest
   end
 
   test "the toolbar's More menu, for the groups that don't fit: each but the heading menu's, its buttons with their names" do
-    html = field
+    html = field(bubble: false)
 
     more = html.at_css("[role=toolbar] > [data-form-components--rich-text-area-target=more][hidden]")
     assert more.at_css("button[data-form-components--rich-text-area-target=moreToggle][aria-expanded=false][aria-controls=post_notes_more][aria-label='More formatting']")
@@ -478,6 +478,21 @@ class RichTextAreaTest < ComponentTest
     assert_equal ["Bold", "Image"], menu.css("button[data-command=bold], button[data-command=image]").map { |item| item.text.squish }
     # Its items are the buttons' too, which show whether their formatting is on
     assert menu.css("button[data-command]").all? { |item| item["data-form-components--rich-text-area-target"] == "button moreItem" }
+  end
+
+  test "by default the toolbar is a bubble menu: the same buttons, small, hidden until there's a selection, without a More menu, its link field under it" do
+    html = field
+    toolbar = html.at_css("[role=toolbar]")
+
+    assert_equal "true", data(html, "bubble")
+    assert_includes toolbar["style"], "visibility: hidden"
+    assert_equal %w[bold italic underline strike link bullet_list ordered_list blockquote image undo redo], toolbar.css("[data-form-components--rich-text-area-target=group] > button[data-command]").map { |button| button["data-command"] }
+    assert toolbar.css("button[data-command]").all? { |button| button["class"].include?("h-6") }
+    assert_equal "", toolbar.at_css("button[data-command=image]").text.squish, "its icon only"
+    assert toolbar.at_css("button[data-command=image][aria-label]")
+    assert_nil html.at_css("[data-form-components--rich-text-area-target=more]")
+    assert toolbar.at_css("[data-form-components--rich-text-area-target=linkMenu]")
+    assert_equal "false", data(field(bubble: false), "bubble")
   end
 
   test "a toolbar of its own, without separators at the ends or next to each other, or none" do

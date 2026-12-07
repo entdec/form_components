@@ -13,6 +13,7 @@ class Post
   attribute :title, :string
   attribute :body, :string
   attribute :notes, :string
+  attribute :reply, :string
   attribute :query, :string
   attribute :email, :string
   attribute :password, :string

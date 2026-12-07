@@ -27,7 +27,8 @@
   <%= f.date_field :starts_on %>
   <%= f.datetime_local_field :starts_at %>
   <%= f.text_area :body, rows: 3 %>
-  <%= f.rich_text_area :notes, placeholder: "Write something…", description: "Tiptap, with images uploaded to Active Storage" %>
+  <%= f.rich_text_area :notes, placeholder: "Write something, then select some of it…", description: "Tiptap, with images uploaded to Active Storage; its toolbar a bubble menu over the selected text" %>
+  <%= f.rich_text_area :reply, bubble: false, placeholder: "Write something…", description: "bubble: false, the toolbar above the field" %>
   <%= f.code_editor :query, lang: :sql, height: "8rem", description: "CodeMirror" %>
   <%= f.check_box :published, description: "Shown on the site" %>
   <%= f.check_box :featured, switch: true, description: "A switch" %>

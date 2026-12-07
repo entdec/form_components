@@ -10,13 +10,14 @@ const version = (name) => JSON.parse(readFileSync(new URL(`node_modules/${name}/
 
 const bundles = {
   "tiptap.js": {
-    banner: `@tiptap/core ${version("@tiptap/core")}, @tiptap/starter-kit, @tiptap/extension-image, @tiptap/extension-text-align, @tiptap/extensions (MIT); @rails/activestorage ${version("@rails/activestorage")} (MIT)`,
+    banner: `@tiptap/core ${version("@tiptap/core")}, @tiptap/starter-kit, @tiptap/extension-image, @tiptap/extension-text-align, @tiptap/extension-bubble-menu, @tiptap/extensions (MIT); @rails/activestorage ${version("@rails/activestorage")} (MIT)`,
     contents: [
       'export { Editor } from "@tiptap/core"',
       'export { StarterKit } from "@tiptap/starter-kit"',
       'export { Image } from "@tiptap/extension-image"',
       'export { TextAlign } from "@tiptap/extension-text-align"',
       'export { Placeholder } from "@tiptap/extensions"',
+      'export { BubbleMenu } from "@tiptap/extension-bubble-menu"',
       'export { DirectUpload } from "@rails/activestorage"'
     ].join("\n")
   },

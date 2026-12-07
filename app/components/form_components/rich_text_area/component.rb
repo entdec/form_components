@@ -20,8 +20,17 @@ module FormComponents
     # as Rails takes). An Action Text attribute's images are attachments,
     # others an <img> with the blob's URL. Other attachments of an Action Text
     # attribute, from Trix, are left out.
+    #
+    # The toolbar is a bubble menu: the same buttons, small, floating over the
+    # text while some is selected, so a field stays quiet while it's written
+    # in. bubble: false puts it above the field instead, always in view, in one
+    # row with a More menu for what doesn't fit (default_bubble for every rich
+    # text area).
     class Component < FormComponents::Field::Component
-      self.extras = superclass.extras + %i[corner_hint toolbar placeholder]
+      self.extras = superclass.extras + %i[corner_hint toolbar placeholder bubble]
+
+      # Whether every rich text area's toolbar is a bubble menu, unless bubble: is given
+      class_attribute :default_bubble, default: true
 
       # The buttons of every rich text area, unless toolbar: is given
       class_attribute :default_toolbar, default: %i[heading | bold italic underline strike | link | bullet_list ordered_list blockquote | image | undo redo]
@@ -47,6 +56,9 @@ module FormComponents
       option_reader :corner_hint
       # Shown while it's empty
       option_reader :placeholder
+
+      # The toolbar as a bubble menu over the selected text, else above the field
+      def bubble? = options.fetch(:bubble, default_bubble) != false
 
       # The toolbar's names, without :image when there's nowhere to upload to,
       # and without separators at the ends or next to each other
@@ -152,6 +164,7 @@ module FormComponents
           "form-components--rich-text-area-direct-upload-url-value": (direct_upload_url if uploads?),
           "form-components--rich-text-area-blob-url-template-value": (blob_url_template if uploads?),
           "form-components--rich-text-area-disabled-value": html_options[:disabled].present?.to_s,
+          "form-components--rich-text-area-bubble-value": bubble?.to_s,
           action: "click@document->form-components--rich-text-area#clickOutside"
         }.compact
       end
@@ -162,10 +175,20 @@ module FormComponents
           {"outline-red-300 focus-within:outline-red-600 auto-dark:outline-red-500/50" => has_error?})
       end
 
-      # Light buttons with an icon, as Tiptap's own editor has them; pressed
+      # Light buttons with an icon, as Tiptap's own editor has them (smaller in a bubble); pressed
       # when their formatting is on, the heading menu's while a heading is
       def button_classes
-        "flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-1.5 text-sm font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-40 aria-expanded:bg-gray-100 aria-expanded:text-gray-900 aria-pressed:bg-primary-50 aria-pressed:text-primary-700 data-active:bg-primary-50 data-active:text-primary-700 auto-dark:text-gray-400 auto-dark:hover:bg-white/10 auto-dark:hover:text-white auto-dark:aria-expanded:bg-white/10 auto-dark:aria-expanded:text-white auto-dark:aria-pressed:bg-white/10 auto-dark:aria-pressed:text-white auto-dark:data-active:bg-white/10 auto-dark:data-active:text-white"
+        size = bubble? ? "h-6 min-w-6 rounded px-0.5" : "h-8 min-w-8 rounded-lg px-1.5"
+        "flex #{size} shrink-0 items-center justify-center gap-1.5 text-sm font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-40 aria-expanded:bg-gray-100 aria-expanded:text-gray-900 aria-pressed:bg-primary-50 aria-pressed:text-primary-700 data-active:bg-primary-50 data-active:text-primary-700 auto-dark:text-gray-400 auto-dark:hover:bg-white/10 auto-dark:hover:text-white auto-dark:aria-expanded:bg-white/10 auto-dark:aria-expanded:text-white auto-dark:aria-pressed:bg-white/10 auto-dark:aria-pressed:text-white auto-dark:data-active:bg-white/10 auto-dark:data-active:text-white"
+      end
+
+      # The toolbar: a row above the editor, or a bubble menu (hidden until the controller shows it over the selection)
+      def toolbar_classes
+        if bubble?
+          "z-30 flex flex-nowrap items-center gap-px rounded-md bg-white p-0.5 shadow-md outline outline-1 outline-black/5 auto-dark:bg-gray-800 auto-dark:outline-white/10"
+        else
+          "flex flex-nowrap items-center [contain:inline-size] gap-0.5 border-b border-gray-200 px-2 py-1.5 auto-dark:border-white/10"
+        end
       end
 
       # A menu under its toolbar button (the heading menu, More's)
@@ -178,7 +201,7 @@ module FormComponents
       end
 
       # A Lucide icon, in the page so it takes the text's colour
-      def icon(name, classes = "size-[1.125rem] shrink-0")
+      def icon(name, classes = (bubble? ? "size-3.5 shrink-0" : "size-[1.125rem] shrink-0"))
         SVGS[name].sub("<svg", %(<svg class="#{classes}" aria-hidden="true" focusable="false")).html_safe
       end
 

@@ -1,3 +1,13 @@
+<%# The link field: under the toolbar's row, or in a bubble under the bubble %>
+<% link_menu = capture do %>
+      <div class="<%= bubble? ? "top-full left-0 mt-1" : "top-12 left-2" %> absolute z-20 flex w-80 max-w-[calc(100%-1rem)] items-center gap-2 rounded-xl bg-white p-2 shadow-lg outline outline-1 outline-black/5 auto-dark:bg-gray-800 auto-dark:outline-white/10" hidden data-form-components--rich-text-area-target="linkMenu">
+        <input type="url" class="block min-w-0 grow rounded-md border-0 bg-white px-2 py-1 text-sm text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-1 focus:outline-primary-600 focus:ring-0 auto-dark:bg-white/5 auto-dark:text-white auto-dark:outline-white/10" placeholder="https://" aria-label="<%= link_label %>" data-form-components--rich-text-area-target="linkInput" data-action="keydown->form-components--rich-text-area#linkKeydown">
+        <button type="button" class="rounded-md bg-primary-600 px-2.5 py-1 text-sm font-semibold text-white hover:bg-primary-500" data-action="form-components--rich-text-area#applyLink"><%= apply_label %></button>
+        <button type="button" class="<%= button_classes %>" title="<%= remove_link_label %>" aria-label="<%= remove_link_label %>" data-action="form-components--rich-text-area#removeLink">
+          <%= icon("unlink") %>
+        </button>
+      </div>
+<% end %>
 <%= tag.div class: "form-component", data: controller_data do %>
   <% if label != false || corner_hint.present? %>
     <div class="flex justify-between">
@@ -9,11 +19,11 @@
     <% if toolbar.any? %>
       <%# One row: the groups that don't fit (from the end, not the first) go into the More menu, see the controller.
           Its width is its field's, not its buttons' (contain: inline-size), so a narrow field doesn't widen for them %>
-      <div class="flex flex-nowrap items-center [contain:inline-size] gap-0.5 border-b border-gray-200 px-2 py-1.5 auto-dark:border-white/10" role="toolbar" aria-label="<%= toolbar_label %>" aria-controls="<%= tag_id %>_editor" data-form-components--rich-text-area-target="toolbar" data-action="keydown->form-components--rich-text-area#toolbarKeydown">
+      <div class="<%= toolbar_classes %>" <%= tag.attributes(style: ("visibility: hidden; position: absolute" if bubble?)) %> role="toolbar" aria-label="<%= toolbar_label %>" aria-controls="<%= tag_id %>_editor" data-form-components--rich-text-area-target="toolbar" data-action="keydown->form-components--rich-text-area#toolbarKeydown">
         <% toolbar_groups.each_with_index do |group, index| %>
           <div class="flex shrink-0 items-center gap-0.5" data-group="<%= index %>" data-form-components--rich-text-area-target="group">
             <% if index > 0 %>
-              <span class="mx-1.5 h-6 w-px bg-gray-200 auto-dark:bg-white/10" aria-hidden="true"></span>
+              <span class="<%= bubble? ? "mx-0.5 h-3.5" : "mx-1.5 h-6" %> w-px bg-gray-200 auto-dark:bg-white/10" aria-hidden="true"></span>
             <% end %>
             <% group.each do |name| %>
               <% if name == :heading %>
@@ -30,8 +40,9 @@
                   </div>
                 </div>
               <% elsif name == :image %>
-                <button type="button" class="<%= button_classes %> pr-2" title="<%= title(:image) %>" data-command="image" data-form-components--rich-text-area-target="button" data-action="mousedown->form-components--rich-text-area#keepFocus form-components--rich-text-area#run">
-                  <%= icon(BUTTONS[:image]) %><span><%= add_image_label %><span class="sr-only"> <%= title(:image).downcase %></span></span>
+                <button type="button" class="<%= button_classes %><%= " pr-2" unless bubble? %>" title="<%= title(:image) %>" <%= tag.attributes("aria-label": (title(:image) if bubble?)) %> data-command="image" data-form-components--rich-text-area-target="button" data-action="mousedown->form-components--rich-text-area#keepFocus form-components--rich-text-area#run">
+                  <%# In a bubble only its icon %>
+                  <%= icon(BUTTONS[:image]) %><% unless bubble? %><span><%= add_image_label %><span class="sr-only"> <%= title(:image).downcase %></span></span><% end %>
                 </button>
               <% else %>
                 <button type="button" class="<%= button_classes %>" title="<%= title(name) %>" aria-label="<%= title(name) %>" data-command="<%= name %>" data-form-components--rich-text-area-target="button" data-action="mousedown->form-components--rich-text-area#keepFocus form-components--rich-text-area#run">
@@ -41,7 +52,9 @@
             <% end %>
           </div>
         <% end %>
-        <%# The groups' buttons that don't fit, each with its name; the heading menu's group always fits, it's first %>
+        <%# The groups' buttons that don't fit, each with its name; the heading menu's group always fits, it's first.
+            Not in a bubble, which is as wide as its buttons %>
+        <% unless bubble? %>
         <div class="relative ml-auto shrink-0" hidden data-form-components--rich-text-area-target="more">
           <button type="button" class="<%= button_classes %>" title="<%= more_label %>" aria-label="<%= more_label %>" aria-expanded="false" aria-controls="<%= tag_id %>_more" data-form-components--rich-text-area-target="moreToggle" data-action="mousedown->form-components--rich-text-area#keepFocus form-components--rich-text-area#toggleMore">
             <%= icon("ellipsis") %>
@@ -60,16 +73,15 @@
             <% end %>
           </div>
         </div>
+        <% end %>
+        <%# In a bubble its link field is under it %>
+        <% if bubble? && toolbar.include?(:link) %>
+          <%= link_menu %>
+        <% end %>
       </div>
     <% end %>
-    <% if toolbar.include?(:link) %>
-      <div class="absolute top-12 left-2 z-20 flex w-80 max-w-[calc(100%-1rem)] items-center gap-2 rounded-xl bg-white p-2 shadow-lg outline outline-1 outline-black/5 auto-dark:bg-gray-800 auto-dark:outline-white/10" hidden data-form-components--rich-text-area-target="linkMenu">
-        <input type="url" class="block min-w-0 grow rounded-md border-0 bg-white px-2 py-1 text-sm text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-1 focus:outline-primary-600 focus:ring-0 auto-dark:bg-white/5 auto-dark:text-white auto-dark:outline-white/10" placeholder="https://" aria-label="<%= link_label %>" data-form-components--rich-text-area-target="linkInput" data-action="keydown->form-components--rich-text-area#linkKeydown">
-        <button type="button" class="rounded-md bg-primary-600 px-2.5 py-1 text-sm font-semibold text-white hover:bg-primary-500" data-action="form-components--rich-text-area#applyLink"><%= apply_label %></button>
-        <button type="button" class="<%= button_classes %>" title="<%= remove_link_label %>" aria-label="<%= remove_link_label %>" data-action="form-components--rich-text-area#removeLink">
-          <%= icon("unlink") %>
-        </button>
-      </div>
+    <% if toolbar.include?(:link) && !bubble? %>
+      <%= link_menu %>
     <% end %>
     <% if toolbar.include?(:image) %>
       <input type="file" accept="image/*" multiple hidden data-form-components--rich-text-area-target="file" data-action="form-components--rich-text-area#pick">
